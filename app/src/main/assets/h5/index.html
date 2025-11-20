@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WebView 实时定位</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            font-size: 12px;
+        }
+
+        .status.active {
+            background: #10b981;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .info-item {
+            background: #f9fafb;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .info-label {
+            color: #6b7280;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            color: #111827;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .update-time {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 11px;
+            margin-top: 12px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #3b82f6;
+            color: white;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>🌐 WebView 实时定位</h1>
+    <div class="status" id="status">等待数据...</div>
+</div>
+
+<div class="card">
+    <div class="card-title">
+        <span>📍</span>
+        位置信息
+        <span class="badge" id="provider">--</span>
+    </div>
+    <div class="info-grid">
+        <div class="info-item">
+            <div class="info-label">纬度</div>
+            <div class="info-value" id="latitude">--</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">经度</div>
+            <div class="info-value" id="longitude">--</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">精度</div>
+            <div class="info-value" id="accuracy">--</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">海拔</div>
+            <div class="info-value" id="altitude">--</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">速度</div>
+            <div class="info-value" id="speed">--</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">方向</div>
+            <div class="info-value" id="bearing">--</div>
+        </div>
+    </div>
+</div>
+
+<div class="update-time" id="updateTime">
+    ⏱ 等待定位数据...
+</div>
+
+<script>
+    let updateCount = 0;
+
+    // 接收 Android 传来的定位数据
+    window.updateLocation = function(location) {
+        updateCount++;
+        console.log('收到定位数据 #' + updateCount + ':', location);
+
+        // 更新 UI
+        document.getElementById('latitude').textContent = location.latitude.toFixed(6);
+        document.getElementById('longitude').textContent = location.longitude.toFixed(6);
+        document.getElementById('accuracy').textContent = location.accuracy.toFixed(1) + ' 米';
+        document.getElementById('altitude').textContent = location.altitude.toFixed(1) + ' 米';
+        document.getElementById('speed').textContent = (location.speed * 3.6).toFixed(1) + ' km/h';
+        document.getElementById('bearing').textContent = location.bearing.toFixed(0) + '°';
+        document.getElementById('provider').textContent = location.provider.toUpperCase();
+
+        // 更新状态
+        const statusEl = document.getElementById('status');
+        statusEl.textContent = '实时定位中 ●';
+        statusEl.classList.add('active');
+
+        // 更新时间
+        const timestamp = new Date(location.timestamp);
+        document.getElementById('updateTime').textContent =
+            '⏱ 更新于 ' + timestamp.toLocaleTimeString() +
+            ' (第 ' + updateCount + ' 次)';
+    };
+
+    // 页面加载完成
+    window.onload = function() {
+        console.log('WebView 页面加载完成');
+        if (typeof AndroidBridge !== 'undefined') {
+            AndroidBridge.showToast('WebView 已就绪');
+        }
+    };
+</script>
+</body>
+</html>
